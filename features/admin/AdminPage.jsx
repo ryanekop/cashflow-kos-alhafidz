@@ -50,7 +50,7 @@ function PasswordField({ className = "", visibilityLabel = "password", ...props 
       <button
         type="button"
         onClick={() => setVisible((next) => !next)}
-        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-[#2a2a4a] dark:hover:text-gray-200"
+        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-[var(--control-active-bg)] dark:hover:text-gray-200"
         aria-label={label}
         title={label}
       >
@@ -788,7 +788,7 @@ export default function AdminPage() {
             </div>
           ) : null}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setExitMember(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-[#2a2a4a] dark:text-gray-200 dark:hover:bg-[#3a3a5a]">
+            <button type="button" onClick={() => setExitMember(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-[var(--control-active-bg)] dark:text-gray-200 dark:hover:bg-[var(--control-hover-bg)]">
               Batal
             </button>
             <button type="submit" className="flex-1 rounded-lg bg-amber-500 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-600">
@@ -824,7 +824,7 @@ export default function AdminPage() {
             className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === tab.id
                 ? "bg-[var(--color-brand)] text-white"
-                : "text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-[#2a2a4a] dark:hover:text-gray-200"
+                : "text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-[var(--control-active-bg)] dark:hover:text-gray-200"
             }`}
           >
             {tab.label}
@@ -840,9 +840,9 @@ export default function AdminPage() {
               <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">Klik untuk mengubah status</p>
             </div>
             <div className="flex items-center gap-1.5">
-              <button onClick={prevMonth} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[#1e1e38] dark:text-gray-400 dark:hover:bg-[#2a2a4a]">←</button>
+              <button onClick={prevMonth} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[var(--control-bg)] dark:text-gray-400 dark:hover:bg-[var(--control-active-bg)]">←</button>
               <span className="w-32 text-center text-xs font-medium text-gray-600 dark:text-gray-400">{formatMonth(statusMonth)}</span>
-              <button onClick={nextMonth} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[#1e1e38] dark:text-gray-400 dark:hover:bg-[#2a2a4a]">→</button>
+              <button onClick={nextMonth} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[var(--control-bg)] dark:text-gray-400 dark:hover:bg-[var(--control-active-bg)]">→</button>
             </div>
           </div>
           <div className="space-y-2">
@@ -855,7 +855,7 @@ export default function AdminPage() {
               const monthStatus = getMemberKasStatusForMonth(member, statusMonth);
 
               return (
-                <div key={member.id} className="rounded-lg bg-gray-50 p-3 dark:bg-[#1e1e38]">
+                <div key={member.id} className="rounded-lg bg-gray-50 p-3 dark:bg-[var(--control-bg)]">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold text-white ${monthStatus === "full" ? "bg-[var(--color-success)]" : monthStatus === "half" ? "bg-[#e8a500]" : "bg-gray-400"}`}>
@@ -891,7 +891,7 @@ export default function AdminPage() {
                         <button onClick={() => confirmKasPayment(member.id, member.name, statusMonth, "half")} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-600 transition-colors dark:border-amber-800/40 dark:bg-amber-900/25 dark:text-amber-400">
                           Half ({formatIDR(calculateKas(statusMonth, "half"))})
                         </button>
-                        <button onClick={() => confirmKasPayment(member.id, member.name, statusMonth, "none")} className="rounded-lg border border-gray-200 bg-gray-100 px-3 py-1.5 text-[11px] font-medium text-gray-500 transition-colors dark:border-gray-600 dark:bg-[#2a2a4a] dark:text-gray-400">
+                        <button onClick={() => confirmKasPayment(member.id, member.name, statusMonth, "none")} className="rounded-lg border border-gray-200 bg-gray-100 px-3 py-1.5 text-[11px] font-medium text-gray-500 transition-colors dark:border-gray-600 dark:bg-[var(--control-active-bg)] dark:text-gray-400">
                           None ({formatIDR(calculateKas(statusMonth, "none"))})
                         </button>
                         <button onClick={() => setKasPicker((prev) => ({ ...prev, [member.id]: false }))} className="rounded-lg px-2 py-1.5 text-[11px] text-gray-300 transition-colors hover:text-gray-500">
@@ -935,7 +935,7 @@ export default function AdminPage() {
               <h3 className="mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400">Aktif ({activeMembers.length})</h3>
               <div className="space-y-1.5">
                 {activeMembers.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 dark:bg-[#1e1e38]">
+                  <div key={member.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 dark:bg-[var(--control-bg)]">
                     <div className="flex items-center gap-3">
                       <div className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-white ${member.status === "full" ? "bg-[var(--color-success)]" : member.status === "half" ? "bg-[#e8a500]" : "bg-gray-400"}`}>
                         {member.name.substring(0, 2).toUpperCase()}
@@ -967,7 +967,7 @@ export default function AdminPage() {
                 <h3 className="mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400">Keluar ({exitedMembers.length})</h3>
                 <div className="space-y-1.5">
                   {exitedMembers.map((member) => (
-                    <div key={member.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 opacity-90 dark:bg-[#1e1e38]">
+                    <div key={member.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 opacity-90 dark:bg-[var(--control-bg)]">
                       <div className="flex items-center gap-3">
                         <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-400 text-[10px] font-bold text-white">
                           {member.name.substring(0, 2).toUpperCase()}
@@ -1017,7 +1017,7 @@ export default function AdminPage() {
             <h3 className="mb-2.5 text-xs text-gray-400 dark:text-gray-500">Tagihan Tersimpan</h3>
             <div className="space-y-1.5">
               {wifiBills.map((bill) => (
-                <div key={bill.month} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 text-sm dark:bg-[#1e1e38]">
+                <div key={bill.month} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 text-sm dark:bg-[var(--control-bg)]">
                   <span className="text-gray-500 dark:text-gray-400">{bill.month}</span>
                   <div className="flex items-center gap-3">
                     <span className="font-medium text-gray-700 dark:text-gray-200">{formatIDR(bill.amount)}</span>
@@ -1050,7 +1050,7 @@ export default function AdminPage() {
             </form>
             <div className="mt-3 flex flex-wrap gap-2">
               {wifiSettings.openMonths.map((month) => (
-                <span key={month} className="flex items-center gap-2 rounded-lg border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-medium text-purple-600 dark:border-purple-700/50 dark:bg-[#1e1e38] dark:text-purple-300">
+                <span key={month} className="flex items-center gap-2 rounded-lg border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-medium text-purple-600 dark:border-purple-700/50 dark:bg-[var(--control-bg)] dark:text-purple-300">
                   {month}
                   <button type="button" onClick={() => handleCloseWifiMonth(month)} className="text-gray-400 hover:text-red-500" aria-label={`Tutup bulan ${month}`}>
                     ×
@@ -1077,19 +1077,19 @@ export default function AdminPage() {
               }
 
               return months.map((month) => (
-                <div key={month} className="rounded-lg bg-gray-50 p-3 dark:bg-[#1e1e38]">
+                <div key={month} className="rounded-lg bg-gray-50 p-3 dark:bg-[var(--control-bg)]">
                   <h4 className="mb-2 text-xs font-semibold text-gray-600 dark:text-gray-400">{month}</h4>
                   <div className="space-y-1">
                     {grouped[month].map((entry) => {
                       const member = members.find((memberItem) => memberItem.id === entry.memberId);
                       return (
-                        <div key={entry.id} className="flex items-center justify-between rounded bg-white px-2 py-1.5 dark:bg-[#1a1a2e]">
+                        <div key={entry.id} className="flex items-center justify-between rounded bg-white px-2 py-1.5 dark:bg-[var(--card-bg)]">
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-gray-700 dark:text-gray-200">{member?.name || entry.memberId}</span>
                             <select
                               value={entry.level}
                               onChange={(event) => handleUpdateWifiUsage(entry, event.target.value)}
-                              className="rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:border-gray-600 dark:bg-[#2a2a4a] dark:text-gray-200"
+                              className="rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:border-gray-600 dark:bg-[var(--control-active-bg)] dark:text-gray-200"
                             >
                               <option value="full">full</option>
                               <option value="half">half</option>
@@ -1117,7 +1117,7 @@ export default function AdminPage() {
           <h2 className="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-200">Riwayat Transaksi</h2>
           <div className="space-y-2">
             {historyGroups.map((group, index) => (
-              <div key={index} className="rounded-lg bg-gray-50 p-3 transition-colors hover:bg-gray-100/70 dark:bg-[#1e1e38] dark:hover:bg-[#252545]">
+              <div key={index} className="rounded-lg bg-gray-50 p-3 transition-colors hover:bg-gray-100/70 dark:bg-[var(--control-bg)] dark:hover:bg-[var(--control-active-bg)]">
                 <div className="mb-1.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${group.type === "kas" ? "bg-blue-50 text-[var(--color-brand)] dark:bg-blue-900/25" : group.type === "pengeluaran" ? "bg-red-50 text-red-500 dark:bg-red-900/25" : "bg-purple-50 text-purple-500 dark:bg-purple-900/25"}`}>
@@ -1180,11 +1180,11 @@ export default function AdminPage() {
             <h2 className="mb-1 text-sm font-semibold text-gray-700 dark:text-gray-200">Tambah Transaksi</h2>
             <p className="text-xs text-gray-400 dark:text-gray-500">Tambah pengeluaran atau pemasukan kas manual</p>
           </div>
-          <div className="flex gap-1 rounded-lg bg-gray-100 p-0.5 dark:bg-[#1e1e38]">
-            <button onClick={() => setTxType("pengeluaran")} className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${txType === "pengeluaran" ? "bg-white text-red-500 shadow-sm dark:bg-[#2a2a4a]" : "text-gray-500 hover:text-gray-700"}`}>
+          <div className="flex gap-1 rounded-lg bg-gray-100 p-0.5 dark:bg-[var(--control-bg)]">
+            <button onClick={() => setTxType("pengeluaran")} className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${txType === "pengeluaran" ? "bg-white text-red-500 shadow-sm dark:bg-[var(--control-active-bg)]" : "text-gray-500 hover:text-gray-700"}`}>
               Pengeluaran
             </button>
-            <button onClick={() => setTxType("kas")} className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${txType === "kas" ? "bg-white text-[var(--color-brand)] shadow-sm dark:bg-[#2a2a4a]" : "text-gray-500 hover:text-gray-700"}`}>
+            <button onClick={() => setTxType("kas")} className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${txType === "kas" ? "bg-white text-[var(--color-brand)] shadow-sm dark:bg-[var(--control-active-bg)]" : "text-gray-500 hover:text-gray-700"}`}>
               Pemasukan Kas
             </button>
           </div>
@@ -1255,7 +1255,7 @@ export default function AdminPage() {
               <h3 className="mb-2 text-xs text-gray-400 dark:text-gray-500">5 Transaksi Terakhir</h3>
               <div className="space-y-1.5">
                 {[...transactions].sort((left, right) => new Date(right.date) - new Date(left.date)).slice(0, 5).map((transaction) => (
-                  <div key={transaction.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2 text-xs dark:bg-[#1e1e38]">
+                  <div key={transaction.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2 text-xs dark:bg-[var(--control-bg)]">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${transaction.type === "pengeluaran" ? "bg-red-50 text-red-500 dark:bg-red-900/25" : transaction.type === "wifi" ? "bg-purple-50 text-purple-500 dark:bg-purple-900/25" : "bg-blue-50 text-[var(--color-brand)] dark:bg-blue-900/25"}`}>
                         {transaction.type === "pengeluaran" ? "OUT" : transaction.type.toUpperCase()}
@@ -1348,7 +1348,7 @@ export default function AdminPage() {
                     transactions.filter((transaction) => transaction.type === "pengeluaran").reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0),
                 ),
                 color: "text-[var(--color-brand)]",
-                bg: "bg-[var(--color-brand-soft)] dark:bg-[#1e1e38]",
+                bg: "bg-[var(--color-brand-soft)] dark:bg-[var(--control-bg)]",
               },
             ].map((item) => (
               <div key={item.label} className={`rounded-lg p-3 ${item.bg}`}>
@@ -1357,7 +1357,7 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
-          <div className="space-y-1.5 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-[#1e1e38] dark:text-gray-400">
+          <div className="space-y-1.5 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-[var(--control-bg)] dark:text-gray-400">
             <p className="font-medium text-gray-600 dark:text-gray-300">File Excel akan berisi:</p>
             <ul className="space-y-0.5 pl-3">
               <li>Sheet &quot;Ringkasan&quot; — saldo, pemasukan, pengeluaran</li>

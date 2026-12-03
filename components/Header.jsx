@@ -7,7 +7,7 @@ export default function Header() {
     const { isDark, toggleTheme } = useTheme();
 
     return (
-        <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#1a1a2e]/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700/50 -mx-4 lg:-mx-8 px-4 lg:px-8">
+        <header className="sticky top-0 z-40 bg-white/80 dark:bg-[var(--card-bg)]/80 backdrop-blur-md border-b border-gray-200 dark:border-[var(--card-border)] -mx-4 lg:-mx-8 px-4 lg:px-8">
             <div className="flex items-center justify-between h-14">
                 {/* Title */}
                 <div className="flex items-center gap-2.5">

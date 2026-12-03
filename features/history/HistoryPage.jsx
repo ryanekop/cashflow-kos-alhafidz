@@ -179,7 +179,7 @@ export default function HistoryPage({ data }) {
                     return (
                       <motion.div
                         key={`${group.memberId}-${group.dateStr}-${group.type}-${index}`}
-                        className={`rounded-lg p-3 ${isExpense ? "bg-red-50/50 dark:bg-red-900/10" : "bg-gray-50 dark:bg-[#1e1e38]"}`}
+                        className={`rounded-lg p-3 ${isExpense ? "bg-red-50/50 dark:bg-red-900/10" : "bg-gray-50 dark:bg-[var(--control-bg)]"}`}
                         variants={fadeUp}
                         custom={index}
                         whileHover={{ x: 4, boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}

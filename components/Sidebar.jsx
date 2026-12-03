@@ -88,11 +88,11 @@ export default function Sidebar() {
             {/* ===== MOBILE: Top header bar + Bottom tab bar ===== */}
 
             {/* Mobile top bar with title + dark mode toggle */}
-            <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-2.5 bg-white/95 dark:bg-[#1a1a2e]/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700/50">
+            <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-2.5 bg-white/95 dark:bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-gray-200 dark:border-[var(--card-border)]">
                 <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">Cashflow Alhafidz</span>
                 <button
                     onClick={toggleTheme}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#2a2a4a] transition-colors"
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[var(--control-active-bg)] transition-colors"
                 >
                     {mounted && (isDark ? (
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -107,7 +107,7 @@ export default function Sidebar() {
             </div>
 
             {/* Mobile bottom tab bar */}
-            <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#1a1a2e]/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-700/50 flex">
+            <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[var(--card-bg)]/95 backdrop-blur-md border-t border-gray-200 dark:border-[var(--card-border)] flex">
                 {navItems.map((item) => {
                     const isActive = pathname === item.path;
                     return (
@@ -120,19 +120,18 @@ export default function Sidebar() {
                             >
                                 <span className="relative">
                                     <motion.span
-                                        className={isActive ? "text-[#4f6ef7]" : "text-gray-400 dark:text-gray-500"}
+                                        className={isActive ? "text-[#4f6ef7]" : "text-gray-400 dark:text-[var(--muted)]"}
                                         animate={{ y: isActive ? -2 : 0 }}
                                         transition={{ type: "spring", stiffness: 300, damping: 20 }}
                                     >
                                         {item.icon}
                                     </motion.span>
                                 </span>
-                                <motion.span
-                                    className={isActive ? "text-[#4f6ef7]" : "text-gray-400 dark:text-gray-500"}
-                                    animate={{ opacity: isActive ? 1 : 0.6 }}
+                                <span
+                                    className={`transition-opacity ${isActive ? "text-[#4f6ef7]" : "text-gray-400 opacity-60 dark:text-[var(--muted)] dark:opacity-100"}`}
                                 >
                                     {item.name}
-                                </motion.span>
+                                </span>
                             </motion.div>
                             {isActive && (
                                 <motion.div
@@ -148,15 +147,15 @@ export default function Sidebar() {
 
             {/* ===== DESKTOP: Left sidebar (collapsible) ===== */}
             <motion.aside
-                className={`hidden lg:flex fixed inset-y-0 left-0 z-50 flex-col bg-white dark:bg-[#1a1a2e] border-r border-gray-200 dark:border-gray-700/50`}
+                className={`hidden lg:flex fixed inset-y-0 left-0 z-50 flex-col bg-white dark:bg-[var(--card-bg)] border-r border-gray-200 dark:border-[var(--card-border)]`}
                 animate={{ width: collapsed ? 68 : 240 }}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
                 {/* Header with collapse toggle */}
-                <div className="flex items-center gap-2.5 px-4 py-4 border-b border-gray-100 dark:border-gray-700/50">
+                <div className="flex items-center gap-2.5 px-4 py-4 border-b border-gray-100 dark:border-[var(--card-border)]">
                     <motion.button
                         onClick={toggleCollapsed}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#2a2a4a] transition-colors shrink-0"
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[var(--control-active-bg)] transition-colors shrink-0"
                         whileTap={{ scale: 0.9 }}
                         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                     >
@@ -174,7 +173,7 @@ export default function Sidebar() {
                                 className="overflow-hidden whitespace-nowrap"
                             >
                                 <h1 className="text-sm font-semibold text-gray-800 dark:text-gray-100">Kos Alhafidz</h1>
-                                <p className="text-[11px] text-gray-400 dark:text-gray-500">Cashflow Manager</p>
+                                <p className="text-[11px] text-gray-400 dark:text-[var(--muted)]">Cashflow Manager</p>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -223,12 +222,12 @@ export default function Sidebar() {
                 </nav>
 
                 {/* Bottom: Theme toggle */}
-                <div className="px-2 py-3 border-t border-gray-100 dark:border-gray-700/50">
+                <div className="px-2 py-3 border-t border-gray-100 dark:border-[var(--card-border)]">
                     {collapsed ? (
                         /* Icon-only toggle */
                         <motion.button
                             onClick={toggleTheme}
-                            className="w-full flex items-center justify-center py-2.5 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#2a2a4a] transition-colors"
+                            className="w-full flex items-center justify-center py-2.5 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[var(--control-active-bg)] transition-colors"
                             whileTap={{ scale: 0.9 }}
                             title={isDark ? "Light mode" : "Dark mode"}
                         >
@@ -244,10 +243,10 @@ export default function Sidebar() {
                         </motion.button>
                     ) : (
                         /* Pill toggle (light/dark) */
-                        <div className="flex items-center bg-gray-100 dark:bg-[#1e1e38] rounded-xl p-1">
+                        <div className="flex items-center bg-gray-100 dark:bg-[var(--control-bg)] rounded-xl p-1">
                             <button
                                 onClick={() => isDark && toggleTheme()}
-                                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all ${!isDark ? "bg-white dark:bg-[#2a2a4a] text-gray-800 dark:text-gray-100 shadow-sm" : "text-gray-400 dark:text-gray-500"
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all ${!isDark ? "bg-white dark:bg-[var(--control-active-bg)] text-gray-800 dark:text-gray-100 shadow-sm" : "text-gray-400 dark:text-[var(--muted)]"
                                     }`}
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -257,7 +256,7 @@ export default function Sidebar() {
                             </button>
                             <button
                                 onClick={() => !isDark && toggleTheme()}
-                                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all ${isDark ? "bg-white dark:bg-[#2a2a4a] text-gray-800 dark:text-gray-100 shadow-sm" : "text-gray-400 dark:text-gray-500"
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all ${isDark ? "bg-white dark:bg-[var(--control-active-bg)] text-gray-800 dark:text-gray-100 shadow-sm" : "text-gray-400 dark:text-[var(--muted)]"
                                     }`}
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

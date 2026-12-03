@@ -179,7 +179,7 @@ export default function WifiPage({ initialData }) {
               </div>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => setPendingUsage(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-[#2a2a4a] dark:text-gray-200 dark:hover:bg-[#3a3a5a]">
+              <button onClick={() => setPendingUsage(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-[var(--control-active-bg)] dark:text-gray-200 dark:hover:bg-[var(--control-hover-bg)]">
                 Batal
               </button>
               <button onClick={confirmSubmit} className="flex-1 rounded-lg bg-[var(--color-wifi)] py-2 text-sm font-medium text-white transition-colors hover:bg-[#6b4fe0]">
@@ -273,7 +273,7 @@ export default function WifiPage({ initialData }) {
             <h3 className="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-200">Yang sudah isi ({month})</h3>
             <motion.div className="space-y-1.5" variants={staggerContainer} initial="hidden" animate="visible">
               {monthUsage.map((usage, index) => (
-                <motion.div key={usage.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 text-sm dark:bg-[#1e1e38]" variants={fadeUp} custom={index} whileHover={{ x: 4, backgroundColor: "var(--card-border)" }}>
+                <motion.div key={usage.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 text-sm dark:bg-[var(--control-bg)]" variants={fadeUp} custom={index} whileHover={{ x: 4, backgroundColor: "var(--card-border)" }}>
                   <span className="font-medium text-gray-700 dark:text-gray-200">{usage.memberName}</span>
                   <div className="flex items-center gap-2">
                     <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${usage.level === "full" ? "border border-blue-200 bg-blue-50 text-[var(--color-brand)] dark:border-blue-700/50 dark:bg-blue-900/30" : "border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-700/50 dark:bg-amber-900/30 dark:text-amber-400"}`}>

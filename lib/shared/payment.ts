@@ -1,5 +1,11 @@
 import { PAYMENT_METHODS } from "@/lib/shared/constants";
-import { formatIDR } from "@/lib/shared/format";
+import { formatIDR, formatMonthLabel } from "@/lib/shared/format";
+
+type MonthlyPayment = { month: string; amount: number };
+
+function formatPaymentLine({ month, amount }: MonthlyPayment) {
+  return `${formatMonthLabel(month, { timeZone: "UTC" })} — ${formatIDR(amount)}`;
+}
 
 export function getPaymentMethod(paymentMethodId: string) {
   return PAYMENT_METHODS.find((method) => method.id === paymentMethodId) ?? null;
@@ -11,29 +17,48 @@ export function buildWhatsAppPaymentText({
   totalKas,
   totalWifi,
   totalPayment,
-  kasMonths,
-  wifiMonths,
+  kasPayments,
+  wifiPayments,
 }: {
   memberName: string;
   paymentMethodId: string;
   totalKas: number;
   totalWifi: number;
   totalPayment: number;
-  kasMonths: string[];
-  wifiMonths: string[];
+  kasPayments: MonthlyPayment[];
+  wifiPayments: MonthlyPayment[];
 }) {
-  const method = getPaymentMethod(paymentMethodId);
-  const parts: string[] = [];
+  const methodLabel = getPaymentMethod(paymentMethodId)?.label ?? "";
+  const hasWifi = wifiPayments.length > 0;
 
-  if (kasMonths.length > 0) {
-    parts.push(`kas bulan ${kasMonths.join(", ")} (${formatIDR(totalKas)})`);
+  if (kasPayments.length === 0) {
+    const wifiMonths = wifiPayments.map(({ month }) => month).join(", ");
+    const wifiSummary = hasWifi ? `wifi bulan ${wifiMonths} (${formatIDR(totalWifi)})` : "";
+    return encodeURIComponent(
+      `Halo mas, saya ${memberName} mau bayar ${wifiSummary} total ${formatIDR(totalPayment)} via ${methodLabel} ini ya buktinya.`,
+    );
   }
 
-  if (wifiMonths.length > 0) {
-    parts.push(`wifi bulan ${wifiMonths.join(", ")} (${formatIDR(totalWifi)})`);
+  const paymentType = hasWifi ? "kas dan WiFi" : "kas";
+  const lines = [
+    `Halo mas, saya ${memberName} mau bayar ${paymentType} via ${methodLabel}. Ini ya buktinya.`,
+    "",
+    "*Rincian Kas*",
+    ...kasPayments.map(formatPaymentLine),
+  ];
+
+  if (hasWifi) {
+    lines.push(
+      `*Subtotal Kas — ${formatIDR(totalKas)}*`,
+      "",
+      "",
+      "*Rincian WiFi*",
+      ...wifiPayments.map(formatPaymentLine),
+      `*Subtotal WiFi — ${formatIDR(totalWifi)}*`,
+      "",
+    );
   }
 
-  return encodeURIComponent(
-    `Halo mas, saya ${memberName} mau bayar ${parts.join(" dan ")} total ${formatIDR(totalPayment)} via ${method?.label ?? ""} ini ya buktinya.`,
-  );
+  lines.push("", `*Total Pembayaran — ${formatIDR(totalPayment)}*`);
+  return encodeURIComponent(lines.join("\n"));
 }

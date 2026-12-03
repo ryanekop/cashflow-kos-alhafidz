@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ThemeProvider>
           <ToastProvider>
-            <div className="flex min-h-screen bg-[#f8f9fb] dark:bg-[#0f0f23] overflow-x-hidden transition-colors duration-300">
+            <div className="flex min-h-screen bg-background overflow-x-hidden transition-colors duration-300">
               <Sidebar />
               <main className="flex-1 min-w-0 pt-14 p-4 pb-20 lg:pt-8 lg:p-8 lg:pb-8 sidebar-margin">
                 {children}

@@ -22,6 +22,28 @@ const fadeUp = {
   }),
 };
 
+function PaymentBreakdown({ label, payments, subtotal }) {
+  return (
+    <div className="space-y-1">
+      <p className="font-medium text-gray-600 dark:text-gray-300">Rincian {label}</p>
+      <ul className="space-y-1">
+        {payments.map(({ month, amount }, index) => (
+          <li key={`${month}-${index}`} className="flex justify-between gap-3">
+            <span className="text-gray-500 dark:text-gray-400">{formatMonthLabel(month, { timeZone: "UTC" })}</span>
+            <span className="shrink-0 font-medium text-gray-800 dark:text-gray-100">{formatIDR(amount)}</span>
+          </li>
+        ))}
+      </ul>
+      {subtotal !== undefined ? (
+        <div className="flex justify-between gap-3 font-medium text-gray-800 dark:text-gray-100">
+          <span>Subtotal {label}</span>
+          <span className="shrink-0">{formatIDR(subtotal)}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default function PaymentPage({ initialData }) {
   const { showToast } = useToast();
   const [selectedMember, setSelectedMember] = useState("");
@@ -130,8 +152,10 @@ export default function PaymentPage({ initialData }) {
   const selectedMemberName =
     initialData.members.find((member) => member.id === selectedMemberId)?.name ?? "";
 
-  const totalKas = kasEntries.reduce((sum, entry) => sum + getKasAmount(entry), 0);
-  const totalWifi = wifiEntries.reduce((sum, entry) => sum + getWifiAmount(entry), 0);
+  const kasPayments = kasEntries.map((entry) => ({ month: entry.month, amount: getKasAmount(entry) }));
+  const wifiPayments = wifiEntries.map((entry) => ({ month: entry.month, amount: getWifiAmount(entry) }));
+  const totalKas = kasPayments.reduce((sum, entry) => sum + entry.amount, 0);
+  const totalWifi = wifiPayments.reduce((sum, entry) => sum + entry.amount, 0);
   const totalPayment = totalKas + totalWifi;
 
   const addKasEntry = () => setKasEntries((entries) => [...entries, { month: "", status: "full" }]);
@@ -176,15 +200,15 @@ export default function PaymentPage({ initialData }) {
     }
 
     const isCurrentlyOpen = (month) => Boolean(month && latestOpenWifiMonths.includes(month));
-    const activeKas = kasEntries.filter((entry) => entry.month && getKasAmount(entry) > 0);
-    const blockedWifi = wifiEntries.filter((entry) => isCurrentlyOpen(entry.month));
-    const activeWifi = wifiEntries.filter(
-      (entry) => entry.month && !isCurrentlyOpen(entry.month) && getWifiAmount(entry) > 0,
+    const activeKas = kasPayments.filter((entry) => entry.amount > 0);
+    const blockedWifi = wifiPayments.some((entry) => isCurrentlyOpen(entry.month));
+    const activeWifi = wifiPayments.filter(
+      (entry) => entry.amount > 0 && !isCurrentlyOpen(entry.month),
     );
 
     if (!activeKas.length && !activeWifi.length) {
       showToast(
-        blockedWifi.length
+        blockedWifi
           ? "Bulan WiFi yang masih dibuka belum dapat dibayar. Tunggu sampai pengisian ditutup admin."
           : "Pilih minimal satu bulan untuk kas atau WiFi!",
         "warning",
@@ -192,7 +216,7 @@ export default function PaymentPage({ initialData }) {
       return;
     }
 
-    if (blockedWifi.length) {
+    if (blockedWifi) {
       showToast("WiFi yang masih dibuka tidak disertakan. Pembayaran lainnya tetap dilanjutkan.", "info");
     }
 
@@ -220,7 +244,7 @@ export default function PaymentPage({ initialData }) {
       }
     }
 
-    const payableTotalWifi = activeWifi.reduce((sum, entry) => sum + getWifiAmount(entry), 0);
+    const payableTotalWifi = activeWifi.reduce((sum, entry) => sum + entry.amount, 0);
     const payableTotalPayment = totalKas + payableTotalWifi;
     const url = buildWhatsAppPaymentText({
       memberName: selectedMemberName,
@@ -228,15 +252,15 @@ export default function PaymentPage({ initialData }) {
       totalKas,
       totalWifi: payableTotalWifi,
       totalPayment: payableTotalPayment,
-      kasMonths: activeKas.map((entry) => entry.month),
-      wifiMonths: activeWifi.map((entry) => entry.month),
+      kasPayments: activeKas,
+      wifiPayments: activeWifi,
     });
 
     setWhatsAppConfirmation({
       memberName: selectedMemberName,
       paymentMethod: getPaymentMethod(paymentMethod)?.label ?? "",
-      kasMonths: activeKas.map((entry) => entry.month),
-      wifiMonths: activeWifi.map((entry) => entry.month),
+      kasPayments: activeKas,
+      wifiPayments: activeWifi,
       totalKas,
       totalWifi: payableTotalWifi,
       totalPayment: payableTotalPayment,
@@ -255,6 +279,9 @@ export default function PaymentPage({ initialData }) {
     showToast("Membuka WhatsApp untuk mengirim bukti pembayaran.", "success");
   };
 
+  const hasConfirmedKas = Boolean(whatsAppConfirmation?.kasPayments.length);
+  const hasConfirmedWifi = Boolean(whatsAppConfirmation?.wifiPayments.length);
+
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <Modal open={Boolean(whatsAppConfirmation)} title="Konfirmasi Kirim Bukti" onClose={() => setWhatsAppConfirmation(null)}>
@@ -265,18 +292,26 @@ export default function PaymentPage({ initialData }) {
                 <span className="text-gray-500 dark:text-gray-400">Nama</span>
                 <span className="text-right font-medium text-gray-800 dark:text-gray-100">{whatsAppConfirmation.memberName}</span>
               </div>
-              {whatsAppConfirmation.totalKas > 0 ? (
-                <div className="flex justify-between gap-3">
-                  <span className="text-gray-500 dark:text-gray-400">
-                    Kas ({whatsAppConfirmation.kasMonths.map((entry) => formatMonthLabel(entry)).join(", ")})
-                  </span>
-                  <span className="shrink-0 font-medium text-gray-800 dark:text-gray-100">{formatIDR(whatsAppConfirmation.totalKas)}</span>
+              {hasConfirmedKas ? (
+                <div className="max-h-[40dvh] space-y-6 overflow-y-auto">
+                  <PaymentBreakdown
+                    label="Kas"
+                    payments={whatsAppConfirmation.kasPayments}
+                    subtotal={hasConfirmedWifi ? whatsAppConfirmation.totalKas : undefined}
+                  />
+                  {hasConfirmedWifi ? (
+                    <PaymentBreakdown
+                      label="WiFi"
+                      payments={whatsAppConfirmation.wifiPayments}
+                      subtotal={whatsAppConfirmation.totalWifi}
+                    />
+                  ) : null}
                 </div>
               ) : null}
-              {whatsAppConfirmation.totalWifi > 0 ? (
+              {hasConfirmedWifi && !hasConfirmedKas ? (
                 <div className="flex justify-between gap-3">
                   <span className="text-gray-500 dark:text-gray-400">
-                    WiFi ({whatsAppConfirmation.wifiMonths.map((entry) => formatMonthLabel(entry)).join(", ")})
+                    WiFi ({whatsAppConfirmation.wifiPayments.map(({ month }) => formatMonthLabel(month)).join(", ")})
                   </span>
                   <span className="shrink-0 font-medium text-gray-800 dark:text-gray-100">{formatIDR(whatsAppConfirmation.totalWifi)}</span>
                 </div>
@@ -285,13 +320,13 @@ export default function PaymentPage({ initialData }) {
                 <span className="text-gray-500 dark:text-gray-400">Metode</span>
                 <span className="text-right font-medium text-gray-800 dark:text-gray-100">{whatsAppConfirmation.paymentMethod}</span>
               </div>
-              <div className="flex justify-between gap-3 border-t border-green-200 pt-2 dark:border-green-800/40">
-                <span className="font-medium text-gray-600 dark:text-gray-300">Total</span>
+              <div className={`flex justify-between gap-3 border-t border-green-200 pt-2 dark:border-green-800/40 ${hasConfirmedKas && hasConfirmedWifi ? "mt-6" : ""}`}>
+                <span className="font-medium text-gray-600 dark:text-gray-300">Total Pembayaran</span>
                 <span className="text-base font-semibold text-gray-800 dark:text-gray-100">{formatIDR(whatsAppConfirmation.totalPayment)}</span>
               </div>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => setWhatsAppConfirmation(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-[#2a2a4a] dark:text-gray-300 dark:hover:bg-[#3a3a5a]">
+              <button onClick={() => setWhatsAppConfirmation(null)} className="flex-1 rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-[var(--control-active-bg)] dark:text-gray-300 dark:hover:bg-[var(--control-hover-bg)]">
                 Batal
               </button>
               <button onClick={confirmWhatsApp} className="flex-1 rounded-lg bg-[#25D366] py-2 text-sm font-medium text-white transition-colors hover:bg-[#1fb855]">
@@ -343,7 +378,7 @@ export default function PaymentPage({ initialData }) {
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-medium text-gray-400">{kasEntries.length > 1 ? `Kas #${index + 1}` : ""}</span>
                   {entry.month ? (
-                    <button onClick={() => removeKasEntry(index)} className="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-100">
+                    <button onClick={() => removeKasEntry(index)} className="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-100 dark:border-red-800/50 dark:bg-[var(--color-danger-soft)] dark:text-red-400 dark:hover:bg-red-900/40">
                       Hapus
                     </button>
                   ) : null}
@@ -363,7 +398,7 @@ export default function PaymentPage({ initialData }) {
                 {entry.month ? (
                   <motion.div className="flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50/60 p-2.5 dark:border-blue-800/30 dark:bg-blue-900/20" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
                     <span className="text-xs text-gray-500 dark:text-gray-400">Subtotal</span>
-                    <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatIDR(getKasAmount(entry))}</span>
+                    <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatIDR(kasPayments[index].amount)}</span>
                   </motion.div>
                 ) : null}
               </motion.div>
@@ -402,7 +437,7 @@ export default function PaymentPage({ initialData }) {
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-medium text-gray-400">{wifiEntries.length > 1 ? `WiFi #${index + 1}` : ""}</span>
                   {entry.month ? (
-                    <button onClick={() => removeWifiEntry(index)} className="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-100">
+                    <button onClick={() => removeWifiEntry(index)} className="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-100 dark:border-red-800/50 dark:bg-[var(--color-danger-soft)] dark:text-red-400 dark:hover:bg-red-900/40">
                       Hapus
                     </button>
                   ) : null}
@@ -423,7 +458,7 @@ export default function PaymentPage({ initialData }) {
                 {entry.month && selectedMemberId ? (
                   (() => {
                     const usage = getWifiStatus(entry);
-                    const amount = getWifiAmount(entry);
+                    const amount = wifiPayments[index].amount;
 
                     if (usage) {
                       return (
@@ -435,15 +470,15 @@ export default function PaymentPage({ initialData }) {
                           {amount > 0 ? (
                             <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatIDR(amount)}</span>
                           ) : (
-                            <span className="text-[11px] text-amber-600">Tagihan belum diinput admin</span>
+                            <span className="text-[11px] text-amber-600 dark:text-amber-400">Tagihan belum diinput admin</span>
                           )}
                         </motion.div>
                       );
                     }
 
                     return (
-                      <motion.div className="rounded-lg border border-amber-100 bg-amber-50 p-2.5 text-xs text-amber-700" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-                        Belum isi pemakaian WiFi bulan ini. <a href="/wifi" className="font-medium underline hover:text-amber-800">Isi di sini →</a>
+                      <motion.div className="rounded-lg border border-amber-100 bg-amber-50 p-2.5 text-xs text-amber-700 dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-300" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+                        Belum isi pemakaian WiFi bulan ini. <a href="/wifi" className="font-medium underline hover:text-amber-800 dark:hover:text-amber-200">Isi di sini →</a>
                       </motion.div>
                     );
                   })()
@@ -500,8 +535,8 @@ export default function PaymentPage({ initialData }) {
                 onClick={() => setPaymentMethod((current) => (current === method.id ? "" : method.id))}
                 className={`rounded-lg border p-3 text-left transition-all ${
                   paymentMethod === method.id
-                    ? "border-[var(--color-brand)] bg-white ring-1 ring-[var(--color-brand)] shadow-sm dark:bg-[#1e1e38]"
-                    : "border-gray-100 bg-gray-50 hover:border-gray-200 dark:border-gray-600 dark:bg-[#1e1e38] dark:hover:border-gray-500"
+                    ? "border-[var(--color-brand)] bg-white ring-1 ring-[var(--color-brand)] shadow-sm dark:bg-[var(--control-bg)]"
+                    : "border-gray-100 bg-gray-50 hover:border-gray-200 dark:border-gray-600 dark:bg-[var(--control-bg)] dark:hover:border-gray-500"
                 }`}
                 whileTap={{ scale: 0.95 }}
                 whileHover={{ y: -2 }}
@@ -539,7 +574,7 @@ export default function PaymentPage({ initialData }) {
                       {selected.id === "bni" ? "Transfer via BNI" : `Via ${selected.label}`}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-gray-100 bg-white px-3.5 py-2.5 dark:border-gray-600 dark:bg-[#1e1e38]">
+                  <div className="flex items-center justify-between rounded-lg border border-gray-100 bg-white px-3.5 py-2.5 dark:border-gray-600 dark:bg-[var(--control-bg)]">
                     <div>
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{selected.account}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">A.n {selected.accountName}</p>
@@ -574,7 +609,7 @@ export default function PaymentPage({ initialData }) {
         <Card className="p-5">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">Informasi Tarif Kas</h3>
           <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-            <div className="rounded-lg bg-gray-50 p-3 dark:bg-[#1e1e38]">
+            <div className="rounded-lg bg-gray-50 p-3 dark:bg-[var(--control-bg)]">
               <p className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500">Sebelum Juli 2025</p>
               <ul className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
                 <li>Di kos (Full): <span className="font-medium text-gray-700 dark:text-gray-200">Rp25.000</span></li>
@@ -582,7 +617,7 @@ export default function PaymentPage({ initialData }) {
                 <li>Tidak di kos: <span className="font-medium text-gray-700 dark:text-gray-200">Rp10.000</span></li>
               </ul>
             </div>
-            <div className="rounded-lg bg-gray-50 p-3 dark:bg-[#1e1e38]">
+            <div className="rounded-lg bg-gray-50 p-3 dark:bg-[var(--control-bg)]">
               <p className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500">Mulai Juli 2025</p>
               <ul className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
                 <li>Di kos (Full): <span className="font-medium text-gray-700 dark:text-gray-200">Rp30.000</span></li>

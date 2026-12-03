@@ -228,12 +228,12 @@ export default function DashboardPage({ data }) {
         <Card className="p-5">
           <h3 className="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-200">Rekap Pembayaran {year}</h3>
           <div className="mb-4 flex items-center justify-between">
-            <div className="flex gap-1 rounded-lg bg-gray-100 p-0.5 dark:bg-[#1e1e38]">
+            <div className="flex gap-1 rounded-lg bg-gray-100 p-0.5 dark:bg-[var(--control-bg)]">
               <button
                 onClick={() => setActiveRekap("kas")}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   activeRekap === "kas"
-                    ? "bg-white text-[var(--color-brand)] shadow-sm dark:bg-[#2a2a4a]"
+                    ? "bg-white text-[var(--color-brand)] shadow-sm dark:bg-[var(--control-active-bg)]"
                     : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
                 }`}
               >
@@ -243,7 +243,7 @@ export default function DashboardPage({ data }) {
                 onClick={() => setActiveRekap("wifi")}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   activeRekap === "wifi"
-                    ? "bg-white text-[var(--color-wifi)] shadow-sm dark:bg-[#2a2a4a]"
+                    ? "bg-white text-[var(--color-wifi)] shadow-sm dark:bg-[var(--control-active-bg)]"
                     : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
                 }`}
               >
@@ -251,9 +251,9 @@ export default function DashboardPage({ data }) {
               </button>
             </div>
             <div className="flex items-center gap-1">
-              <button onClick={() => setYear((value) => value - 1)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[#1e1e38] dark:text-gray-400 dark:hover:bg-[#2a2a4a]">←</button>
+              <button onClick={() => setYear((value) => value - 1)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[var(--control-bg)] dark:text-gray-400 dark:hover:bg-[var(--control-active-bg)]">←</button>
               <span className="w-10 text-center text-xs font-medium leading-7 text-gray-500 dark:text-gray-400">{year}</span>
-              <button onClick={() => setYear((value) => value + 1)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[#1e1e38] dark:text-gray-400 dark:hover:bg-[#2a2a4a]">→</button>
+              <button onClick={() => setYear((value) => value + 1)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 transition-colors hover:bg-gray-200 dark:bg-[var(--control-bg)] dark:text-gray-400 dark:hover:bg-[var(--control-active-bg)]">→</button>
             </div>
           </div>
 
